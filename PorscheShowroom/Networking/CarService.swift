@@ -2,6 +2,7 @@ import Foundation
 
 protocol CarServicing {
     func fetchModels(year: Int, completion: @escaping (Result<[CarModel], Error>) -> Void)
+    func fetchRecalls(model: String, year: Int, completion: @escaping (Result<[Recall], Error>) -> Void)
 }
 
 final class CarService: CarServicing {
@@ -27,12 +28,30 @@ final class CarService: CarServicing {
         }
 
         request(url, as: ModelsResponse.self) { result in
-            switch result {
-            case .success(let response):
-                completion(.success(response.results))
-            case .failure(let error):
-                completion(.failure(error))
-            }
+            completion(result.map { $0.results })
+        }
+    }
+
+    // MARK: - Recalls
+
+    func fetchRecalls(model: String, year: Int, completion: @escaping (Result<[Recall], Error>) -> Void) {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.nhtsa.gov"
+        components.path = "/recalls/recallsByVehicle"
+        components.queryItems = [
+            URLQueryItem(name: "make", value: make),
+            URLQueryItem(name: "model", value: model),
+            URLQueryItem(name: "modelYear", value: String(year))
+        ]
+
+        guard let url = components.url else {
+            completion(.failure(NetworkError.invalidURL))
+            return
+        }
+
+        request(url, as: RecallsResponse.self) { result in
+            completion(result.map { $0.results })
         }
     }
 

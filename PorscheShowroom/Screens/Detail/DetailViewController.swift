@@ -13,6 +13,7 @@ final class DetailViewController: UIViewController {
 
     // MARK: - Properties
 
+    private let service: CarServicing = CarService()
     private var model: CarModel?
     private var year = 2022
 
@@ -37,6 +38,7 @@ final class DetailViewController: UIViewController {
         photoImageView.tintColor = .systemGray3
         favoriteButton.layer.cornerRadius = 12
         showModel()
+        loadRecalls()
     }
 
     // MARK: - Content
@@ -46,6 +48,69 @@ final class DetailViewController: UIViewController {
         title = model.name
         titleLabel.text = model.displayName
         subtitleLabel.text = "Model year \(year)"
+    }
+
+    // MARK: - Recalls
+
+    private func loadRecalls() {
+        guard let model else { return }
+        showRecallsMessage("Loading recalls…")
+        service.fetchRecalls(model: model.name, year: year) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                switch result {
+                case .success(let recalls):
+                    self.showRecalls(recalls)
+                case .failure:
+                    self.showRecallsMessage("Couldn't load recalls. Check your connection and open the model again.")
+                }
+            }
+        }
+    }
+
+    private func showRecalls(_ recalls: [Recall]) {
+        guard !recalls.isEmpty else {
+            showRecallsMessage("No recalls found for this model year.")
+            return
+        }
+        clearRecalls()
+        recalls.forEach { recallsStackView.addArrangedSubview(makeRecallView(for: $0)) }
+    }
+
+    private func showRecallsMessage(_ text: String) {
+        clearRecalls()
+        recallsStackView.addArrangedSubview(makeLabel(text, style: .subheadline, color: .secondaryLabel))
+    }
+
+    private func clearRecalls() {
+        recallsStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    }
+
+    // MARK: - Views
+
+    private func makeRecallView(for recall: Recall) -> UIView {
+        let card = UIStackView(arrangedSubviews: [
+            makeLabel(recall.component, style: .caption1, color: .tintColor),
+            makeLabel(recall.summary, style: .subheadline, color: .label),
+            makeLabel("\(recall.displayDate) · Campaign \(recall.campaignNumber)", style: .caption1, color: .secondaryLabel)
+        ])
+        card.axis = .vertical
+        card.spacing = 6
+        card.isLayoutMarginsRelativeArrangement = true
+        card.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
+        card.backgroundColor = .systemBackground
+        card.layer.cornerRadius = 12
+        return card
+    }
+
+    private func makeLabel(_ text: String, style: UIFont.TextStyle, color: UIColor) -> UILabel {
+        let label = UILabel()
+        label.text = text
+        label.font = .preferredFont(forTextStyle: style)
+        label.textColor = color
+        label.numberOfLines = 0
+        label.adjustsFontForContentSizeCategory = true
+        return label
     }
 
     // MARK: - Actions
