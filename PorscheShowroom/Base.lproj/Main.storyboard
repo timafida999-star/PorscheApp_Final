@@ -47,8 +47,20 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="84" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="tbv-00-001">
-                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Search models" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="txf-00-001">
+                                <rect key="frame" x="16" y="163" width="361" height="40"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="40" id="cst-02-001"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <textInputTraits key="textInputTraits" autocorrectionType="no" returnKeyType="search"/>
+                                <connections>
+                                    <action selector="searchTextChanged:" destination="mvc-00-001" eventType="editingChanged" id="acn-02-001"/>
+                                    <outlet property="delegate" destination="mvc-00-001" id="out-02-001"/>
+                                </connections>
+                            </textField>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="84" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="tbv-00-001">
+                                <rect key="frame" x="0.0" y="211" width="393" height="641"/>
                                 <color key="backgroundColor" red="0.81176470588235294" green="0.83921568627450982" blue="0.89803921568627454" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <prototypes>
                                     <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" accessoryType="disclosureIndicator" indentationWidth="10" reuseIdentifier="CarCell" id="cel-00-001" customClass="CarCell" customModule="PorscheShowroom" customModuleProvider="target">
@@ -113,18 +125,76 @@
                                     </tableViewCell>
                                 </prototypes>
                             </tableView>
+                            <activityIndicatorView hidden="YES" opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" hidesWhenStopped="YES" style="large" translatesAutoresizingMaskIntoConstraints="NO" id="spn-00-001">
+                                <rect key="frame" x="178" y="407.66666666666669" width="37" height="37"/>
+                            </activityIndicatorView>
+                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="stk-02-001">
+                                <rect key="frame" x="32" y="334" width="329" height="184"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="exclamationmark.triangle" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="img-02-001">
+                                        <rect key="frame" x="142.66666666666666" y="0.0" width="44" height="44"/>
+                                        <color key="tintColor" systemColor="secondaryLabelColor"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="44" id="cst-02-002"/>
+                                            <constraint firstAttribute="height" constant="44" id="cst-02-003"/>
+                                        </constraints>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Couldn't load models" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="lbl-02-001">
+                                        <rect key="frame" x="69.333333333333329" y="56" width="190.33333333333334" height="24"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleTitle3"/>
+                                        <color key="textColor" systemColor="labelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Check your internet connection and try again." textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="lbl-02-002">
+                                        <rect key="frame" x="0.0" y="92" width="329" height="36"/>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                        <color key="textColor" systemColor="secondaryLabelColor"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="btn-02-001">
+                                        <rect key="frame" x="84.666666666666671" y="140" width="160" height="44"/>
+                                        <color key="backgroundColor" red="0.23921568627450981" green="0.38823529411764707" blue="0.40000000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="160" id="cst-02-004"/>
+                                            <constraint firstAttribute="height" constant="44" id="cst-02-005"/>
+                                        </constraints>
+                                        <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                        <state key="normal" title="Try Again">
+                                            <color key="titleColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <connections>
+                                            <action selector="retryButtonTapped:" destination="mvc-00-001" eventType="touchUpInside" id="acn-02-002"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="sfa-00-001"/>
                         <color key="backgroundColor" red="0.81176470588235294" green="0.83921568627450982" blue="0.89803921568627454" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="tbv-00-001" firstAttribute="top" secondItem="vw0-00-001" secondAttribute="top" id="cst-01-001"/>
+                            <constraint firstItem="txf-00-001" firstAttribute="top" secondItem="sfa-00-001" secondAttribute="top" constant="8" id="cst-02-006"/>
+                            <constraint firstItem="txf-00-001" firstAttribute="leading" secondItem="sfa-00-001" secondAttribute="leading" constant="16" id="cst-02-007"/>
+                            <constraint firstItem="sfa-00-001" firstAttribute="trailing" secondItem="txf-00-001" secondAttribute="trailing" constant="16" id="cst-02-008"/>
+                            <constraint firstItem="tbv-00-001" firstAttribute="top" secondItem="txf-00-001" secondAttribute="bottom" constant="8" id="cst-01-001"/>
                             <constraint firstItem="tbv-00-001" firstAttribute="leading" secondItem="vw0-00-001" secondAttribute="leading" id="cst-01-002"/>
                             <constraint firstItem="vw0-00-001" firstAttribute="trailing" secondItem="tbv-00-001" secondAttribute="trailing" id="cst-01-003"/>
                             <constraint firstItem="vw0-00-001" firstAttribute="bottom" secondItem="tbv-00-001" secondAttribute="bottom" id="cst-01-004"/>
+                            <constraint firstItem="spn-00-001" firstAttribute="centerX" secondItem="vw0-00-001" secondAttribute="centerX" id="cst-02-009"/>
+                            <constraint firstItem="spn-00-001" firstAttribute="centerY" secondItem="vw0-00-001" secondAttribute="centerY" id="cst-02-010"/>
+                            <constraint firstItem="stk-02-001" firstAttribute="leading" secondItem="vw0-00-001" secondAttribute="leading" constant="32" id="cst-02-011"/>
+                            <constraint firstItem="vw0-00-001" firstAttribute="trailing" secondItem="stk-02-001" secondAttribute="trailing" constant="32" id="cst-02-012"/>
+                            <constraint firstItem="stk-02-001" firstAttribute="centerY" secondItem="vw0-00-001" secondAttribute="centerY" id="cst-02-013"/>
                         </constraints>
                     </view>
                     <navigationItem key="navigationItem" title="Models" id="nvi-00-001"/>
                     <connections>
+                        <outlet property="activityIndicator" destination="spn-00-001" id="out-02-002"/>
+                        <outlet property="retryButton" destination="btn-02-001" id="out-02-003"/>
+                        <outlet property="searchTextField" destination="txf-00-001" id="out-02-004"/>
+                        <outlet property="stateImageView" destination="img-02-001" id="out-02-005"/>
+                        <outlet property="stateMessageLabel" destination="lbl-02-002" id="out-02-006"/>
+                        <outlet property="stateStackView" destination="stk-02-001" id="out-02-007"/>
+                        <outlet property="stateTitleLabel" destination="lbl-02-001" id="out-02-008"/>
                         <outlet property="tableView" destination="tbv-00-001" id="out-01-001"/>
                     </connections>
                 </viewController>
@@ -166,6 +236,7 @@
     </scenes>
     <resources>
         <image name="car" catalog="system" width="128" height="94"/>
+        <image name="exclamationmark.triangle" catalog="system" width="128" height="109"/>
         <image name="heart" catalog="system" width="128" height="107"/>
         <image name="heart.fill" catalog="system" width="128" height="107"/>
         <systemColor name="labelColor">
