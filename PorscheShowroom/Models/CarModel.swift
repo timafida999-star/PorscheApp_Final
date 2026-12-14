@@ -10,7 +10,7 @@ struct ModelsResponse: Decodable {
     }
 }
 
-struct CarModel: Decodable, Hashable {
+struct CarModel: Codable, Hashable {
     let id: Int
     let name: String
     let makeName: String

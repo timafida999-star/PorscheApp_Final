@@ -16,9 +16,10 @@ final class ModelsViewController: UIViewController {
     // MARK: - Properties
 
     private let service: CarServicing = CarService()
+    private let favoritesStore = FavoritesStore.shared
     private var allModels: [CarModel] = []
     private var models: [CarModel] = []
-    private let year = 2022
+    private var filters = FilterOptions()
 
     // MARK: - Lifecycle
 
@@ -30,16 +31,22 @@ final class ModelsViewController: UIViewController {
         loadModels()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !allModels.isEmpty else { return }
+        applySearch()
+    }
+
     // MARK: - Loading
 
     private func loadModels() {
         render(.loading)
-        service.fetchModels(year: year) { [weak self] result in
+        service.fetchModels(year: filters.year) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self else { return }
                 switch result {
                 case .success(let models):
-                    self.allModels = models.sorted { $0.name < $1.name }
+                    self.allModels = models
                     self.applySearch()
                 case .failure(let error):
                     self.render(.error(message: error.localizedDescription))
@@ -48,12 +55,28 @@ final class ModelsViewController: UIViewController {
         }
     }
 
-    // MARK: - Search
+    // MARK: - Search and Filters
 
     private func applySearch() {
         let query = searchTextField.text?.trimmingCharacters(in: .whitespaces) ?? ""
-        models = query.isEmpty ? allModels : allModels.filter { $0.name.localizedCaseInsensitiveContains(query) }
+        var result = allModels
+        if filters.onlyFavorites {
+            result = result.filter { favoritesStore.contains($0) }
+        }
+        if !query.isEmpty {
+            result = result.filter { $0.name.localizedCaseInsensitiveContains(query) }
+        }
+        models = sorted(result)
         render(models.isEmpty ? .empty(query: query) : .loaded)
+    }
+
+    private func sorted(_ models: [CarModel]) -> [CarModel] {
+        switch filters.sortOrder {
+        case .ascending:
+            return models.sorted { $0.name < $1.name }
+        case .descending:
+            return models.sorted { $0.name > $1.name }
+        }
     }
 
     // MARK: - State
@@ -71,7 +94,7 @@ final class ModelsViewController: UIViewController {
             tableView.reloadData()
         case .empty(let query):
             let title = query.isEmpty ? "No models found" : "No results for “\(query)”"
-            showMessage(symbol: "magnifyingglass", title: title, message: "Try another model name.", showsRetry: false)
+            showMessage(symbol: "magnifyingglass", title: title, message: "Try another model name or change the filters.", showsRetry: false)
         case .error(let message):
             showMessage(symbol: "exclamationmark.triangle", title: "Couldn't load models", message: message, showsRetry: true)
         }
@@ -95,6 +118,11 @@ final class ModelsViewController: UIViewController {
     @IBAction private func retryButtonTapped(_ sender: UIButton) {
         loadModels()
     }
+
+    @IBAction private func filterTapped(_ sender: UIBarButtonItem) {
+        guard let filtersScreen = FiltersViewController.make(options: filters, delegate: self) else { return }
+        present(filtersScreen, animated: true)
+    }
 }
 
 // MARK: - UITableViewDataSource
@@ -106,7 +134,8 @@ extension ModelsViewController: UITableViewDataSource {
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: CarCell.reuseIdentifier, for: indexPath) as! CarCell
-        cell.configure(with: models[indexPath.row], year: year)
+        let model = models[indexPath.row]
+        cell.configure(with: model, subtitle: "Porsche · \(filters.year)", isFavorite: favoritesStore.contains(model))
         return cell
     }
 }
@@ -116,7 +145,7 @@ extension ModelsViewController: UITableViewDataSource {
 extension ModelsViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard let detail = DetailViewController.make(model: models[indexPath.row], year: year) else { return }
+        guard let detail = DetailViewController.make(model: models[indexPath.row], year: filters.year) else { return }
         navigationController?.pushViewController(detail, animated: true)
     }
 }
@@ -127,5 +156,19 @@ extension ModelsViewController: UITextFieldDelegate {
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
         textField.resignFirstResponder()
         return true
+    }
+}
+
+// MARK: - FiltersViewControllerDelegate
+
+extension ModelsViewController: FiltersViewControllerDelegate {
+    func filtersViewController(_ controller: FiltersViewController, didApply options: FilterOptions) {
+        let yearChanged = options.year != filters.year
+        filters = options
+        if yearChanged {
+            loadModels()
+        } else {
+            applySearch()
+        }
     }
 }
