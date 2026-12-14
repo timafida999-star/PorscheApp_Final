@@ -21,10 +21,10 @@ final class CarCell: UITableViewCell {
 
     // MARK: - Configure
 
-    func configure(with model: CarModel, year: Int) {
+    func configure(with model: CarModel, subtitle: String, isFavorite: Bool) {
         titleLabel.text = model.name
-        subtitleLabel.text = "Porsche · \(year)"
+        subtitleLabel.text = subtitle
         photoImageView.image = UIImage(systemName: "car")
-        favoriteImageView.isHidden = true
+        favoriteImageView.isHidden = !isFavorite
     }
 }
