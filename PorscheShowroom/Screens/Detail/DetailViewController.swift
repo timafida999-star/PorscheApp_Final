@@ -1,4 +1,5 @@
 import UIKit
+import Kingfisher
 
 final class DetailViewController: UIViewController {
 
@@ -14,6 +15,7 @@ final class DetailViewController: UIViewController {
     // MARK: - Properties
 
     private let service: CarServicing = CarService()
+    private let favoritesStore = FavoritesStore.shared
     private var model: CarModel?
     private var year = 2022
 
@@ -38,6 +40,8 @@ final class DetailViewController: UIViewController {
         photoImageView.tintColor = .systemGray3
         favoriteButton.layer.cornerRadius = 12
         showModel()
+        updateFavoriteButton()
+        loadSummary()
         loadRecalls()
     }
 
@@ -48,6 +52,44 @@ final class DetailViewController: UIViewController {
         title = model.name
         titleLabel.text = model.displayName
         subtitleLabel.text = "Model year \(year)"
+    }
+
+    // MARK: - Favorites
+
+    private func updateFavoriteButton() {
+        guard let model else { return }
+        let isFavorite = favoritesStore.contains(model)
+        favoriteButton.setTitle(isFavorite ? "In Favorites" : "Add to Favorites", for: .normal)
+        favoriteButton.backgroundColor = isFavorite ? .systemGray : UIColor(named: "AccentColor")
+    }
+
+    // MARK: - Wikipedia
+
+    private func loadSummary() {
+        guard let model else { return }
+        descriptionLabel.text = "Loading description…"
+        service.fetchSummary(for: model) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                switch result {
+                case .success(let summary):
+                    self.showSummary(summary)
+                case .failure:
+                    self.descriptionLabel.text = "No description available for this model."
+                }
+            }
+        }
+    }
+
+    private func showSummary(_ summary: WikiSummary) {
+        descriptionLabel.text = summary.extract
+        guard let url = summary.imageURL else { return }
+        photoImageView.contentMode = .scaleAspectFill
+        photoImageView.kf.indicatorType = .activity
+        photoImageView.kf.setImage(
+            with: url,
+            options: [.processor(DownsamplingImageProcessor(size: CGSize(width: 800, height: 450)))]
+        )
     }
 
     // MARK: - Recalls
@@ -116,6 +158,8 @@ final class DetailViewController: UIViewController {
     // MARK: - Actions
 
     @IBAction private func favoriteButtonTapped(_ sender: UIButton) {
-        print("Favorite tapped")
+        guard let model else { return }
+        favoritesStore.toggle(model)
+        updateFavoriteButton()
     }
 }
