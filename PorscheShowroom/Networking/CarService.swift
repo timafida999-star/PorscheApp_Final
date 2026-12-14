@@ -3,6 +3,7 @@ import Foundation
 protocol CarServicing {
     func fetchModels(year: Int, completion: @escaping (Result<[CarModel], Error>) -> Void)
     func fetchRecalls(model: String, year: Int, completion: @escaping (Result<[Recall], Error>) -> Void)
+    func fetchSummary(for model: CarModel, completion: @escaping (Result<WikiSummary, Error>) -> Void)
 }
 
 final class CarService: CarServicing {
@@ -53,6 +54,22 @@ final class CarService: CarServicing {
         request(url, as: RecallsResponse.self) { result in
             completion(result.map { $0.results })
         }
+    }
+
+    // MARK: - Wikipedia
+
+    func fetchSummary(for model: CarModel, completion: @escaping (Result<WikiSummary, Error>) -> Void) {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "en.wikipedia.org"
+        components.path = "/api/rest_v1/page/summary/\(model.wikipediaTitle)"
+
+        guard let url = components.url else {
+            completion(.failure(NetworkError.invalidURL))
+            return
+        }
+
+        request(url, as: WikiSummary.self, completion: completion)
     }
 
     // MARK: - Request
