@@ -1,4 +1,5 @@
 import UIKit
+import Kingfisher
 
 final class CarCell: UITableViewCell {
 
@@ -19,12 +20,34 @@ final class CarCell: UITableViewCell {
         photoImageView.tintColor = .systemGray3
     }
 
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        photoImageView.kf.cancelDownloadTask()
+        showPlaceholder()
+    }
+
     // MARK: - Configure
 
-    func configure(with model: CarModel, subtitle: String, isFavorite: Bool) {
+    func configure(with model: CarModel, subtitle: String, isFavorite: Bool, photoURL: URL? = nil) {
         titleLabel.text = model.name
         subtitleLabel.text = subtitle
-        photoImageView.image = UIImage(systemName: "car")
         favoriteImageView.isHidden = !isFavorite
+        guard let photoURL else {
+            showPlaceholder()
+            return
+        }
+        photoImageView.contentMode = .scaleAspectFill
+        photoImageView.kf.setImage(
+            with: photoURL,
+            options: [
+                .processor(DownsamplingImageProcessor(size: CGSize(width: 264, height: 180))),
+                .transition(.fade(0.2))
+            ]
+        )
+    }
+
+    private func showPlaceholder() {
+        photoImageView.contentMode = .scaleAspectFit
+        photoImageView.image = UIImage(systemName: "car")
     }
 }

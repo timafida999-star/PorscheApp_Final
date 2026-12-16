@@ -20,6 +20,8 @@ final class ModelsViewController: UIViewController {
     private var allModels: [CarModel] = []
     private var models: [CarModel] = []
     private var filters = FilterOptions()
+    private var photoURLs: [Int: URL] = [:]
+    private var requestedPhotos: Set<Int> = []
 
     // MARK: - Lifecycle
 
@@ -79,6 +81,23 @@ final class ModelsViewController: UIViewController {
         }
     }
 
+    // MARK: - Photos
+
+    private func loadPhoto(for model: CarModel) {
+        guard !requestedPhotos.contains(model.id) else { return }
+        requestedPhotos.insert(model.id)
+        service.fetchSummary(for: model) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self,
+                      case .success(let summary) = result,
+                      let url = summary.thumbnail?.source ?? summary.imageURL else { return }
+                self.photoURLs[model.id] = url
+                guard let row = self.models.firstIndex(of: model) else { return }
+                self.tableView.reloadRows(at: [IndexPath(row: row, section: 0)], with: .none)
+            }
+        }
+    }
+
     // MARK: - State
 
     private func render(_ state: ViewState) {
@@ -135,7 +154,15 @@ extension ModelsViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: CarCell.reuseIdentifier, for: indexPath) as! CarCell
         let model = models[indexPath.row]
-        cell.configure(with: model, subtitle: "Porsche · \(filters.year)", isFavorite: favoritesStore.contains(model))
+        cell.configure(
+            with: model,
+            subtitle: "Porsche · \(filters.year)",
+            isFavorite: favoritesStore.contains(model),
+            photoURL: photoURLs[model.id]
+        )
+        if photoURLs[model.id] == nil {
+            loadPhoto(for: model)
+        }
         return cell
     }
 }
