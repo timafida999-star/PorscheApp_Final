@@ -71,7 +71,8 @@ final class DetailViewController: UIViewController {
         guard let model else { return }
         let isFavorite = favoritesStore.contains(model)
         favoriteButton.setTitle(isFavorite ? "In Favorites" : "Add to Favorites", for: .normal)
-        favoriteButton.backgroundColor = isFavorite ? .systemGray : UIColor(named: "AccentColor")
+        favoriteButton.backgroundColor = isFavorite ? .tertiarySystemFill : UIColor(named: "AccentColor")
+        favoriteButton.setTitleColor(isFavorite ? .label : .systemBackground, for: .normal)
     }
 
     // MARK: - Wikipedia
@@ -151,7 +152,7 @@ final class DetailViewController: UIViewController {
         card.spacing = 6
         card.isLayoutMarginsRelativeArrangement = true
         card.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 14, bottom: 12, trailing: 14)
-        card.backgroundColor = .systemBackground
+        card.backgroundColor = .secondarySystemGroupedBackground
         card.layer.cornerRadius = 12
         return card
     }
