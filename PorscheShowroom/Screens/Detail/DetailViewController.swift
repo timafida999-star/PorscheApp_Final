@@ -1,5 +1,7 @@
 import UIKit
 import Kingfisher
+import QuickLook
+import ARKit
 
 final class DetailViewController: UIViewController {
 
@@ -11,6 +13,7 @@ final class DetailViewController: UIViewController {
     @IBOutlet private weak var favoriteButton: UIButton!
     @IBOutlet private weak var descriptionLabel: UILabel!
     @IBOutlet private weak var recallsStackView: UIStackView!
+    @IBOutlet private weak var arButton: UIButton!
 
     // MARK: - Properties
 
@@ -18,6 +21,12 @@ final class DetailViewController: UIViewController {
     private let favoritesStore = FavoritesStore.shared
     private var model: CarModel?
     private var year = 2022
+    private var arDataSource: ARPreviewDataSource?
+
+    private var arModelURL: URL? {
+        guard let model else { return nil }
+        return Bundle.main.url(forResource: model.name, withExtension: "usdz")
+    }
 
     // MARK: - Factory
 
@@ -39,6 +48,8 @@ final class DetailViewController: UIViewController {
         photoImageView.layer.cornerRadius = 16
         photoImageView.tintColor = .systemGray3
         favoriteButton.layer.cornerRadius = 12
+        arButton.layer.cornerRadius = 12
+        arButton.isHidden = arModelURL == nil || !ARWorldTrackingConfiguration.isSupported
         showModel()
         updateFavoriteButton()
         loadSummary()
@@ -156,6 +167,15 @@ final class DetailViewController: UIViewController {
     }
 
     // MARK: - Actions
+
+    @IBAction private func arButtonTapped(_ sender: UIButton) {
+        guard let url = arModelURL else { return }
+        let dataSource = ARPreviewDataSource(url: url)
+        arDataSource = dataSource
+        let preview = QLPreviewController()
+        preview.dataSource = dataSource
+        present(preview, animated: true)
+    }
 
     @IBAction private func favoriteButtonTapped(_ sender: UIButton) {
         guard let model else { return }
